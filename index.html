@@ -84,7 +84,10 @@ const CONFIG = {
   .row { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid #edf1ee; }
   .row .nm { flex: 1; font-size: 17px; font-weight: 700; }
   .row .nm small { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
-  .tg { border: 2px solid var(--line); background: #fff; border-radius: 12px; height: 46px; min-width: 82px; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; color: #64748b; }
+  .tg { border: 2px solid var(--line); background: #fff; border-radius: 12px; height: 46px; min-width: 62px; padding: 0 6px; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; color: #64748b; }
+  .row { gap: 6px !important; }
+  .tg.naon { background: #64748b; border-color: #64748b; color: #fff; }
+  .row.na .nm { color: #94a3b8; text-decoration: line-through; }
   .tg.okon { background: var(--brand); border-color: var(--brand); color: #fff; }
   .tg.badon { background: var(--bad); border-color: var(--bad); color: #fff; }
   .prog { font-size: 14px; color: var(--muted); margin-top: 10px; text-align: right; }
@@ -96,7 +99,6 @@ const CONFIG = {
   #setItems input { accent-color: var(--brand); }
   #setItems label.on { border-color: var(--brand); background: var(--soft); }
   button.link { background: none; border: 0; color: var(--brand); font-size: 14px; padding: 10px 0 0; cursor: pointer; text-decoration: underline; }
-  #setBox { border: 1px dashed var(--line); border-radius: 12px; padding: 12px; margin-top: 10px; background: #fbfdfc; }
   .note { font-size: 13px; color: var(--muted); line-height: 1.6; margin-top: 12px; }
   .msg { border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-top: 12px; line-height: 1.55; }
   .msg.info { background: var(--soft); color: var(--brand); }
@@ -161,13 +163,6 @@ const CONFIG = {
       <div class="chk">
         <div style="display:flex;justify-content:space-between;align-items:center"><label class="f" style="margin:0" data-t="eachT">請逐項確認</label><span class="prog" id="prog" style="margin:0"></span></div>
         <div id="rows"></div>
-        <button type="button" class="link" id="btnSet" data-t="setLink">⚙ 本區設備不對？點此勾選本區有的設備</button>
-        <div id="setBox" class="hidden">
-          <p class="note" style="margin-top:0" data-t="setNote">勾選本區「有」的設備，存檔後之後每天只點這些項目。異動會記錄設定人與時間。</p>
-          <div class="items" id="setItems"></div>
-          <div style="display:flex;gap:8px"><button type="button" class="pri" id="btnSetSave" data-t="setSave">儲存設定</button><button type="button" class="sec" id="btnSetCancel" data-t="setCancel">取消</button></div>
-          <div id="setMsg" class="msg hidden"></div>
-        </div>
       </div>
       <div id="abBox" class="hidden" style="margin-top:12px">
         <label class="f" for="abTxt" data-t="abDesc">異常說明（必填，例：冷氣未關已補關）</label>
@@ -175,7 +170,7 @@ const CONFIG = {
       </div>
       <button type="button" class="big ok" id="btnSend" disabled><span data-t="send">送出</span><small id="sendSub"></small></button>
       <div id="scanErr" class="msg err hidden"></div>
-      <p class="note" data-t="scanNote">每日最後一位離開的同仁，逐項確認後送出。每一項都要點選才能送出；同一天可重複送出，以最後一次為準。</p>
+      <p class="note" data-t="scanNote">每日最後一位離開的同仁，逐項點選：正常（已關閉）、異常、沒有（本區沒有這項設備）。每一項都要點才能送出；「沒有」下次會自動帶入。同一天可重複送出，以最後一次為準。</p>
     </div>
   </section>
 
@@ -243,7 +238,7 @@ const CONFIG = {
   var TH = {
     title: "ตรวจน้ำไฟ", sub: "ตรวจปิดน้ำไฟก่อนเลิกงาน", who: "ผู้ตรวจ", 
     eachT: "ตรวจทีละรายการ", send: "ส่ง", abDesc: "รายละเอียดสิ่งผิดปกติ (จำเป็น)",
-    scanNote: "คนสุดท้ายที่ออกจากพื้นที่ ตรวจทีละรายการแล้วกดส่ง ต้องเลือกครบทุกรายการ", again: "กรอกใหม่", setLink: "⚙ ตั้งค่าอุปกรณ์ของพื้นที่นี้", setNote: "เลือกอุปกรณ์ที่มีในพื้นที่นี้", setSave: "บันทึก", setCancel: "ยกเลิก", portal: "กลับหน้าหลัก"
+    scanNote: "คนสุดท้ายที่ออกจากพื้นที่ เลือกทีละรายการ: ปกติ / ผิดปกติ / ไม่มี แล้วกดส่ง", again: "กรอกใหม่", setLink: "⚙ ตั้งค่าอุปกรณ์ของพื้นที่นี้", setNote: "เลือกอุปกรณ์ที่มีในพื้นที่นี้", setSave: "บันทึก", setCancel: "ยกเลิก", portal: "กลับหน้าหลัก"
   };
   var ITH = { "冷氣": "แอร์", "電燈": "ไฟ", "印表機": "เครื่องพิมพ์", "電腦螢幕": "จอคอมพิวเตอร์", "手機插頭": "ที่ชาร์จโทรศัพท์", "電扇": "พัดลม",
               "飲水機": "ตู้กดน้ำ", "蒸飯箱": "ตู้นึ่งข้าว", "機器設備": "เครื่องจักร", "水源": "ก๊อกน้ำ", "門窗": "ประตูหน้าต่าง" };
@@ -304,11 +299,13 @@ const CONFIG = {
   function defItems(a) { var x = a && a.items; if (typeof x === "string") x = CONFIG.sets[x]; return x && x.length ? x : CONFIG.items; }
   function splitItems(s) { return String(s || "").split(/[、,，;；\s]+/).filter(function (i) { return CONFIG.items.indexOf(i) >= 0; }); }
   /* 該區在某一天適用的設備：取當天(含)以前最後一次「設備設定」，沒有就用預設 */
-  function itemsOf(a, d) {
-    var L2 = (a && CFGS[a.code.toUpperCase()]) || [], use = null;
-    for (var i = 0; i < L2.length; i++) if (!d || L2[i].d <= d) use = L2[i];
-    var x = use ? use.items : defItems(a);
-    return CONFIG.items.filter(function (i) { return x.indexOf(i) >= 0; });
+  function itemsOf() { return CONFIG.items.slice(); }
+  var NA_TAG = "無此項目：";
+  /* 「沒有此項」寫在異常說明最後面，格式：…｜無此項目：印表機、蒸飯箱（不用改 Power Automate / Excel） */
+  function splitDesc(desc, naCol) {
+    var d = String(desc || ""), na = String(naCol || ""), k = d.indexOf(NA_TAG);
+    if (k >= 0) { na = na || d.slice(k + NA_TAG.length); d = d.slice(0, k).replace(/[｜|]\s*$/, ""); }
+    return { desc: d.trim(), na: splitItems(na) };
   }
   function addCfg(code, t, d, items, who) {
     code = String(code).toUpperCase(); var L2 = CFGS[code] || (CFGS[code] = []);
@@ -324,18 +321,19 @@ const CONFIG = {
       var r = document.createElement("div"); r.className = "row";
       var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = it;
       if (lang === "th") { var sm = document.createElement("small"); sm.textContent = ITH[it] || ""; nm.appendChild(sm); }
-      var ok = document.createElement("button"), bad = document.createElement("button");
-      ok.type = bad.type = "button"; ok.className = "tg" + (ST[it] === "ok" ? " okon" : ""); bad.className = "tg" + (ST[it] === "bad" ? " badon" : "");
-      ok.textContent = L("✔ 已關閉", "✔ ปิดแล้ว"); bad.textContent = L("✕ 異常", "✕ ผิดปกติ");
-      ok.onclick = function () { ST[it] = "ok"; paintRows(); }; bad.onclick = function () { ST[it] = "bad"; paintRows(); };
-      r.appendChild(nm); r.appendChild(ok); r.appendChild(bad); box.appendChild(r);
+      var ok = document.createElement("button"), bad = document.createElement("button"), na = document.createElement("button");
+      ok.type = bad.type = na.type = "button"; ok.className = "tg" + (ST[it] === "ok" ? " okon" : ""); bad.className = "tg" + (ST[it] === "bad" ? " badon" : ""); na.className = "tg" + (ST[it] === "na" ? " naon" : "");
+      ok.textContent = L("正常", "ปกติ"); bad.textContent = L("異常", "ผิดปกติ"); na.textContent = L("沒有", "ไม่มี");
+      ok.onclick = function () { ST[it] = "ok"; paintRows(); }; bad.onclick = function () { ST[it] = "bad"; paintRows(); }; na.onclick = function () { ST[it] = "na"; paintRows(); };
+      if (ST[it] === "na") r.className += " na";
+      r.appendChild(nm); r.appendChild(ok); r.appendChild(bad); r.appendChild(na); box.appendChild(r);
     });
     var its = itemsOf(AREA), n = its.filter(function (i) { return ST[i]; }).length, nb = its.filter(function (i) { return ST[i] === "bad"; }).length;
     $("prog").textContent = L("已點 ", "เลือกแล้ว ") + n + " / " + its.length;
     $("abBox").classList.toggle("hidden", nb === 0);
     $("btnSend").disabled = n < its.length;
     $("btnSend").classList.toggle("abs", nb > 0); $("btnSend").classList.toggle("ok", nb === 0);
-    $("sendSub").textContent = n < its.length ? L("還有 " + (its.length - n) + " 項未點選", "ยังเหลือ " + (its.length - n) + " รายการ") : nb ? L("含 " + nb + " 項異常", "ผิดปกติ " + nb + " รายการ") : L("全部已關閉", "ปิดหมดแล้ว");
+    $("sendSub").textContent = n < its.length ? L("還有 " + (its.length - n) + " 項未點選", "ยังเหลือ " + (its.length - n) + " รายการ") : nb ? L("含 " + nb + " 項異常", "ผิดปกติ " + nb + " รายการ") : L("全部正常", "ปกติทั้งหมด");
   }
   function initScan(code) {
     AREA = areaBy(code);
@@ -343,65 +341,40 @@ const CONFIG = {
     $("aName").textContent = AREA.name; $("aDept").textContent = AREA.dept || "";
     document.title = "水電點檢｜" + AREA.name;
     $("who").value = inspectorName(); ST = {}; $("abTxt").value = "";
+    try { prefillNA(JSON.parse(localStorage.getItem("pc_na_" + AREA.code) || "[]")); } catch (e) {}
     try {
       var last = JSON.parse(localStorage.getItem("pc_last_" + AREA.code) || "null");
       var m = $("todayMsg");
       if (last && last.d === ymd(new Date())) { m.textContent = "今天 " + last.t + " 已由 " + last.w + " 送出（" + last.r + "）。可再次送出更新。"; m.classList.remove("hidden"); } else m.classList.add("hidden");
     } catch (e) {}
-    loadCfgCache(AREA.code); $("setBox").classList.add("hidden");
+
     show("vScan"); setLang(lang);
     flush().then(refreshCfg, refreshCfg);
   }
+  /* 預帶：這一區上次送出時勾「沒有此項」的設備（仍可改） */
+  function prefillNA(na) { var ch = false; (na || []).forEach(function (i) { if (!ST[i]) { ST[i] = "na"; ch = true; } }); if (ch) paintRows(); }
   async function refreshCfg() {
     if (!CONFIG.readApi || !AREA) return;
     try {
-      var before = itemsOf(AREA).join();
-      splitRows(await post(CONFIG.readApi, {}));
-      cacheCfg(AREA.code);
-      if (itemsOf(AREA).join() !== before && $("setBox").classList.contains("hidden")) paintRows();
+      var rows = splitRows(await post(CONFIG.readApi, {})), last = null;
+      rows.forEach(function (r) { if (r.code === AREA.code.toUpperCase() && (!last || r.t >= last.t)) last = r; });
+      if (last) { try { localStorage.setItem("pc_na_" + AREA.code, JSON.stringify(last.na)); } catch (e) {} prefillNA(last.na); }
     } catch (e) {}
   }
-  function openSet() {
-    var box = $("setItems"), cur = itemsOf(AREA); box.textContent = "";
-    CONFIG.items.forEach(function (it) {
-      var lb = document.createElement("label"), cb = document.createElement("input"); cb.type = "checkbox"; cb.value = it; cb.checked = cur.indexOf(it) >= 0;
-      lb.className = cb.checked ? "on" : ""; cb.onchange = function () { lb.className = cb.checked ? "on" : ""; };
-      lb.appendChild(cb); lb.appendChild(document.createTextNode(" " + it + (lang === "th" && ITH[it] ? " " + ITH[it] : ""))); box.appendChild(lb);
-    });
-    $("setMsg").classList.add("hidden"); $("setBox").classList.remove("hidden");
-  }
-  async function saveSet() {
-    var who = $("who").value.trim(), m = $("setMsg");
-    var pickd = Array.prototype.slice.call(document.querySelectorAll("#setItems input:checked")).map(function (c) { return c.value; });
-    m.className = "msg err";
-    if (!who) { m.textContent = L("請先在上方填寫檢查人姓名（設定人）", "กรุณากรอกชื่อก่อน"); $("who").focus(); return; }
-    if (!pickd.length) { m.textContent = L("至少要勾選一項", "เลือกอย่างน้อย 1 รายการ"); return; }
-    try { localStorage.setItem("pc_inspector", who); } catch (e) {}
-    var now = new Date(), rec = { "提交時間": ymd(now) + " " + hm(now) + ":" + p2(now.getSeconds()), "日期": ymd(now), "區域代碼": AREA.code, "區域": AREA.name, "部門": AREA.dept || "",
-      "結果": SET_RES, "異常項目": pickd.join("、"), "異常說明": "本區點檢設備設定", "檢查人": who };
-    $("btnSetSave").disabled = true;
-    var queued = !CONFIG.saveApi;
-    if (!queued) { try { await post(CONFIG.saveApi, rec); } catch (e) { queued = true; } }
-    if (queued) { var q = qGet(); q.push(rec); qSet(q); }
-    $("btnSetSave").disabled = false;
-    addCfg(AREA.code, rec["提交時間"], rec["日期"], pickd, who); cacheCfg(AREA.code);
-    ST = {}; $("setBox").classList.add("hidden"); paintRows();
-    var tm = $("todayMsg"); tm.textContent = L("已更新本區設備（" + pickd.length + " 項）" + (queued ? "，網路恢復後自動上傳。" : "。"), "บันทึกแล้ว"); tm.classList.remove("hidden");
-  }
-  $("btnSet").onclick = function () { $("setBox").classList.contains("hidden") ? openSet() : $("setBox").classList.add("hidden"); };
-  $("btnSetSave").onclick = saveSet;
-  $("btnSetCancel").onclick = function () { $("setBox").classList.add("hidden"); };
+
   async function send() {
     var who = $("who").value.trim(), err = $("scanErr"), its = itemsOf(AREA);
     err.classList.add("hidden");
     if (!who) { err.textContent = L("請填寫檢查人姓名", "กรุณากรอกชื่อ"); err.classList.remove("hidden"); $("who").focus(); return; }
     if (its.some(function (i) { return !ST[i]; })) { err.textContent = L("每一項都要點選", "กรุณาเลือกให้ครบทุกรายการ"); err.classList.remove("hidden"); return; }
-    var picked = its.filter(function (i) { return ST[i] === "bad"; }), abnormal = picked.length > 0;
+    var picked = its.filter(function (i) { return ST[i] === "bad"; }), abnormal = picked.length > 0, naL = its.filter(function (i) { return ST[i] === "na"; });
+    if (naL.length === its.length) { err.textContent = L("不能全部都選「沒有」", "ไม่สามารถเลือก ไม่มี ทั้งหมด"); err.classList.remove("hidden"); return; }
     if (abnormal && !$("abTxt").value.trim()) { err.textContent = L("有異常時請填寫異常說明", "กรุณากรอกรายละเอียด"); err.classList.remove("hidden"); $("abTxt").focus(); return; }
     try { localStorage.setItem("pc_inspector", who); } catch (e) {}
     var now = new Date();
     var rec = { "提交時間": ymd(now) + " " + hm(now), "日期": ymd(now), "區域代碼": AREA.code, "區域": AREA.name, "部門": AREA.dept || "",
-                "結果": abnormal ? "有異常" : "全部已關閉", "異常項目": picked.join("、"), "異常說明": abnormal ? $("abTxt").value.trim() : "", "檢查人": who };
+                "結果": abnormal ? "有異常" : "全部正常", "異常項目": picked.join("、"), "異常說明": (abnormal ? $("abTxt").value.trim() : "") + (naL.length ? (abnormal ? "｜" : "") + NA_TAG + naL.join("、") : ""), "檢查人": who };
+    try { localStorage.setItem("pc_na_" + AREA.code, JSON.stringify(naL)); } catch (e) {}
     $("btnSend").disabled = true;
     var queued = false;
     if (!CONFIG.saveApi) queued = true;
@@ -438,14 +411,15 @@ const CONFIG = {
       var code = pick(o, ["區域代碼", "code"]), nm = pick(o, ["區域", "area"]);
       if (!code) { for (var i = 0; i < CONFIG.areas.length; i++) if (CONFIG.areas[i].name === nm) code = CONFIG.areas[i].code; }
       return { t: pick(o, ["提交時間"]), d: normDate(pick(o, ["日期"]) || pick(o, ["提交時間"])), code: String(code).toUpperCase(), area: nm,
-               res: pick(o, ["結果"]), items: pick(o, ["異常項目"]), desc: pick(o, ["異常說明"]), who: pick(o, ["檢查人"]) };
+               res: pick(o, ["結果"]), items: pick(o, ["異常項目"]), who: pick(o, ["檢查人"]), sd: splitDesc(pick(o, ["異常說明"]), pick(o, ["無此項目"])) };
     }).filter(function (r) { return r.d && r.code; });
   }
   function splitRows(data) {
     var all = normRows(data), out = [];
-    all.forEach(function (r) { if (r.res === SET_RES) addCfg(r.code, r.t, r.d, splitItems(r.items), r.who); else out.push(r); });
+    all.forEach(function (r) { r.desc = r.sd.desc; r.na = r.sd.na; delete r.sd; if (r.res === SET_RES) addCfg(r.code, r.t, r.d, splitItems(r.items), r.who); else out.push(r); });
     return out;
   }
+  function earlierOf(code, d, last) { return ROWS.filter(function (r) { return r.code === code && r.d === d && r !== last && r.t < last.t && r.who !== last.who; }); }
   function lastOf(code, d) { var best = null; ROWS.forEach(function (r) { if (r.code === code && r.d === d && (!best || r.t >= best.t)) best = r; }); return best; }
   function monthDays(ym) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7), n = new Date(y, m, 0).getDate(), out = []; for (var i = 1; i <= n; i++) out.push(new Date(y, m - 1, i)); return out; }
   function areasShown() { var dp = $("fDept").value; return CONFIG.areas.filter(function (a) { return !dp || a.dept === dp; }); }
@@ -499,18 +473,19 @@ const CONFIG = {
     for (var i = 0; i < 31; i++) {
       var d = days[i];
       if (!d) { out.push({ date: "／", cells: items.map(function () { return ""; }), who: "", time: "", note: "", blank: true }); continue; }
-      var k = ymd(d), has = itemsOf(a, k), r = lastOf(a.code.toUpperCase(), k), we = d.getDay() === 0 || d.getDay() === 6, past = k <= today;
+      var k = ymd(d), r = lastOf(a.code.toUpperCase(), k), we = d.getDay() === 0 || d.getDay() === 6, past = k <= today;
       if (!we && past) st.need++;
       if (r) { st.done++; if (r.res === "有異常") st.bad++; } else if (!we && past) st.miss++;
       out.push({ date: (d.getMonth() + 1) + "/" + d.getDate(), we: we,
-        cells: items.map(function (it) { return has.indexOf(it) < 0 ? "—" : r ? (r.res === "有異常" && r.items.indexOf(it) >= 0 ? "✕" : "✔") : ""; }),
+        cells: items.map(function (it) { return !r ? "" : r.na.indexOf(it) >= 0 ? "—" : (r.res === "有異常" && splitItems(r.items).indexOf(it) >= 0 ? "✕" : "✔"); }),
         who: r ? r.who : "", time: r ? (r.t.split(" ")[1] || "") : "",
-        note: r ? (r.res === "有異常" ? "異常：" + r.items + (r.desc ? "；" + r.desc : "") : "") : (!we && past ? "未點檢" : "") });
+        note: r ? ((r.res === "有異常" ? "異常：" + r.items + (r.desc ? "；" + r.desc : "") : "") +
+                   earlierOf(a.code.toUpperCase(), k, r).map(function (e) { return "（另 " + e.who + " " + (e.t.split(" ")[1] || "").slice(0, 5) + " 填報" + (e.res === "有異常" ? "異常" : "正常") + "）"; }).join("")) : (!we && past ? "未點檢" : "") });
     }
     return { rows: out, st: st };
   }
   var NOTES = ["一.辦公室(工廠)共用之電器設備，該單位最後一人下班時應逐項檢查，確認水電均關閉後，掃描現場QR Code填報。",
-               "二.✔＝已關閉，✕＝異常(說明見備註)，—＝本區無此設備(由各區自行勾選設定，異動有系統紀錄)，空白＝當日未填報(假日免填)。同日多次填報以最後一次為準。",
+               "二.✔＝正常(已關閉)，✕＝異常(說明見備註)，—＝本區沒有此項目，空白＝當日未填報(假日免填)。同日多次填報以最後一次為準。",
                "三.每月月底由管理部匯出本表，經單位主管簽核後備查。"];
   function tb3903Sheet(a, ym) {
     var X = window.XLSX, items = CONFIG.items, nc = items.length + 4, M = monthRows(a, ym);
@@ -588,10 +563,10 @@ const CONFIG = {
     try {
       await xlsx(); var X = window.XLSX, ym = $("mon").value, codes = {};
       areasShown().forEach(function (a) { codes[a.code.toUpperCase()] = 1; });
-      var aoa = [["提交時間", "日期", "區域代碼", "區域", "結果", "異常項目", "異常說明", "檢查人"]];
+      var aoa = [["提交時間", "日期", "區域代碼", "區域", "結果", "異常項目", "異常說明", "無此項目", "檢查人"]];
       ROWS.filter(function (r) { return r.d.slice(0, 7) === ym && codes[r.code]; }).sort(function (a, b) { return a.t < b.t ? -1 : 1; })
-          .forEach(function (r) { aoa.push([r.t, r.d, r.code, r.area, r.res, r.items, r.desc, r.who]); });
-      var wb = X.utils.book_new(), ws = X.utils.aoa_to_sheet(aoa); ws["!cols"] = [{ wch: 17 }, { wch: 11 }, { wch: 16 }, { wch: 18 }, { wch: 10 }, { wch: 22 }, { wch: 30 }, { wch: 10 }];
+          .forEach(function (r) { aoa.push([r.t, r.d, r.code, r.area, r.res, r.items, r.desc, r.na.join("、"), r.who]); });
+      var wb = X.utils.book_new(), ws = X.utils.aoa_to_sheet(aoa); ws["!cols"] = [{ wch: 17 }, { wch: 11 }, { wch: 16 }, { wch: 18 }, { wch: 10 }, { wch: 22 }, { wch: 30 }, { wch: 22 }, { wch: 10 }];
       X.utils.book_append_sheet(wb, ws, "明細"); X.writeFile(wb, "水電點檢明細_" + ym + ".xlsx");
     } catch (e) { alert("匯出失敗：" + (e.message || e)); }
   };
@@ -608,8 +583,8 @@ const CONFIG = {
     CONFIG.areas.forEach(function (a) {
       var url = base + "?a=" + encodeURIComponent(a.code), q = window.qrcode(0, "M"); q.addData(url); q.make();
       var c = document.createElement("div"); c.className = "qr";
-      c.innerHTML = "<div class='t'>⚡ 水電點檢｜ตรวจน้ำไฟ</div><h3>" + esc(a.name) + "</h3><div class='d'>" + esc(a.dept || "") + "</div><div class='im'>" + q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) +
-        "</div><div class='d'>下班前確認水電均已關閉後掃描送出</div><div class='u'>" + esc(url) + "</div>";
+      c.innerHTML = "<div class='t'>⚡ 水電點檢｜ตรวจน้ำไฟ</div><h3>" + esc(a.name) + "</h3><div class='im'>" + q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) +
+        "</div><div class='d'>下班前確認水電均已關閉後掃描送出</div>";
       box.appendChild(c);
     });
   }
