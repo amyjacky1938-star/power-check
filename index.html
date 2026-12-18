@@ -30,10 +30,10 @@ const CONFIG = {
     { code: "J2-3F-LINE", name: "J2 3F 產線", dept: "製造二部", items: "LINE" },
     { code: "J2-4F-LINE", name: "J2 4F 產線", dept: "製造二部", items: "LINE" },
     { code: "J3-1F-MILL", name: "J3 1F 銑床產線", dept: "製造三部", items: "LINE" },
-    { code: "J3-1F-FIBER", name: "J3 1F 光纖產線", dept: "光纖業務部", items: "LINE" },
+    { code: "J3-1F-FIBER", name: "J3 1F 光纖產線", dept: "光纖部", items: "LINE" },
     { code: "J3-2F-LATHE", name: "J3 2F 車床產線", dept: "製造三部", items: "LINE" },
     { code: "J3-3F-LATHE", name: "J3 3F 車床產線", dept: "製造三部", items: "LINE" },
-    { code: "J3-4F-FIBER", name: "J3 4F 光纖產線", dept: "光纖業務部", items: "LINE" },
+    { code: "J3-4F-FIBER", name: "J3 4F 光纖產線", dept: "光纖部", items: "LINE" },
     { code: "J3-4F-OFFICE", name: "J3 4F 辦公室", dept: "研發四部", items: "OFF" },
     { code: "KD-9F-OFFICE", name: "KD 9F 辦公室", dept: "研發二部", items: "OFF" },
     { code: "KD-10F-OFFICE", name: "KD 10F 辦公室", dept: "研發一部", items: "OFF" }
@@ -43,6 +43,8 @@ const CONFIG = {
   formCode: "TB3903 C",
   /* 幾點以後才能送出（全部區域相同）；留空 "" 代表不限制 */
   openTime: "17:00",
+  /* 系統正式啟用日：這天以前不算漏檢 */
+  startDate: "2026-12-18",
   company: "兆利科技工業股份有限公司"
 };
 </script>
@@ -65,7 +67,8 @@ const CONFIG = {
   .lang { display: flex; gap: 2px; background: rgba(0,0,0,.22); border-radius: 10px; padding: 3px; }
   .lang button { border: 0; background: transparent; color: #fff; font: inherit; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
   .lang button[aria-pressed="true"] { background: #fff; color: var(--brand); }
-  main { max-width: 980px; margin: 0 auto; padding: 0 14px 40px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 0 14px 40px; }
+  #vScan { max-width: 980px; margin-left: auto; margin-right: auto; }
   .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px 16px; margin-top: 14px; }
   .area { display: flex; gap: 12px; align-items: center; }
   .area .ic { width: 52px; height: 52px; border-radius: 14px; background: var(--elec-soft); color: var(--elec); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -126,14 +129,28 @@ const CONFIG = {
   .stat.r b { color: var(--bad); }
   .tw { overflow-x: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; }
   table.g { border-collapse: collapse; font-size: 12px; min-width: 100%; }
-  table.g th, table.g td { border-bottom: 1px solid #edf1ee; border-right: 1px solid #edf1ee; padding: 0; text-align: center; height: 30px; min-width: 26px; }
-  table.g th { background: #f3f6f4; font-weight: 700; position: sticky; top: 0; }
-  table.g th.we { color: #94a3b8; }
-  table.g td.nm { text-align: left; padding: 0 8px; white-space: nowrap; position: sticky; left: 0; background: #fff; font-weight: 700; min-width: 140px; }
-  td.c-ok { color: var(--brand); font-weight: 800; }
-  td.c-bad { background: var(--bad-soft); color: var(--bad); font-weight: 800; cursor: help; }
-  td.c-miss { background: #fff4f2; color: #e0a39b; }
-  td.c-we { background: #f8faf9; }
+  table.g th, table.g td { border-bottom: 1px solid #f0f3f1; padding: 0; text-align: center; height: 34px; min-width: 28px; }
+  table.g th { background: #fff; font-weight: 600; color: #64748b; font-size: 12px; position: sticky; top: 0; border-bottom: 1px solid var(--line); }
+  table.g th.we { color: #cbd5e1; }
+  table.g th.td { color: #fff; } table.g th.td span { background: var(--brand); border-radius: 999px; padding: 3px 6px; }
+  table.g td.nm { text-align: left; padding: 0 12px; white-space: nowrap; position: sticky; left: 0; background: #fff; font-weight: 600; min-width: 140px; font-size: 13px; }
+  table.g tr.bd td { height: 26px; background: #f6f8f7; text-align: left; padding: 0 12px; font-size: 12px; font-weight: 800; color: var(--brand); letter-spacing: .05em; }
+  table.g tr:hover td:not(.nm) { filter: brightness(.98); }
+  td i.dot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; line-height: 18px; font-style: normal; font-size: 11px; font-weight: 800; }
+  td.c-ok i.dot { background: #dcefe3; color: var(--brand); }
+  td.c-bad i.dot { background: var(--bad); color: #fff; cursor: help; }
+  td.c-miss i.dot { width: 6px; height: 6px; background: #f3b4ac; vertical-align: middle; }
+  .mlist { display: none; }
+  .mi { display: flex; align-items: center; gap: 10px; padding: 12px 2px; border-bottom: 1px solid var(--line); }
+  .mi:last-child { border-bottom: 0; }
+  .mi .mn { flex: 1; min-width: 0; }
+  .mi .mn b { display: block; font-size: 16px; }
+  .mi .mn small { color: var(--muted); font-size: 13px; }
+  .mi .mn small em { font-style: normal; color: var(--bad); font-weight: 700; }
+  .chip { flex: none; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 800; white-space: nowrap; }
+  .chip.k { background: var(--soft); color: var(--brand); } .chip.x { background: var(--bad-soft); color: var(--bad); } .chip.w { background: #f1f5f9; color: #64748b; }
+  @media (max-width: 700px) { .mlist { display: block; } .tw, .legend { display: none; } .stat b { font-size: 22px; } .stat span { font-size: 12px; } }
+  td.c-we { background: #fafbfa; }
   .legend { font-size: 12px; color: var(--muted); margin-top: 8px; }
   .qrs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-top: 14px; }
   .qr { background: #fff; border: 2px solid var(--brand); border-radius: 16px; padding: 14px; text-align: center; break-inside: avoid; }
@@ -210,13 +227,14 @@ const CONFIG = {
       </div>
       <div class="stats">
         <div class="stat"><b id="sAreas">-</b><span>點檢區域</span></div>
-        <div class="stat"><b id="sDone">-</b><span>已點檢（區域·日）</span></div>
+        <div class="stat"><b id="sDone">-</b><span>已點檢</span></div>
         <div class="stat r"><b id="sBad">-</b><span>異常</span></div>
-        <div class="stat r"><b id="sMiss">-</b><span>平日漏檢</span></div>
+        <div class="stat r"><b id="sMiss">-</b><span>漏檢</span></div>
       </div>
       <div id="recMsg" class="msg info hidden"></div>
+      <div id="mlist" class="mlist"></div>
       <div class="tw"><table class="g" id="grid"></table></div>
-      <div class="legend">✔ 全部正常　✕ 有異常（滑鼠移上可看項目）　－ 平日未點檢　灰底＝週末。同一天多次送出以最後一次為準。「下載 PDF」會開啟列印畫面，目的地選「另存為 PDF」，一區一頁；主管完成電子簽核後，簽核人與日期會自動印在頁尾。</div>
+      <div class="legend"><b style="color:var(--brand)">✓</b> 已點檢　<b style="color:var(--bad)">✕</b> 有異常（滑鼠移上可看項目）　<span style="color:#f3b4ac">●</span> 平日未點檢　淡灰＝週末。同一天多次送出以最後一次為準。「下載 PDF」會開啟列印畫面，目的地選「另存為 PDF」，一區一頁；主管完成電子簽核後，簽核人與日期會自動印在頁尾。</div>
       <div id="signBox" class="signbox">
         <div class="sbh"><b>單位主管電子簽核</b><span id="signState"></span></div>
         <div id="signForm" class="bar hidden">
@@ -466,22 +484,28 @@ const CONFIG = {
   function areasShown() { var dp = $("fDept").value, bd = $("fBldg").value; return CONFIG.areas.filter(function (a) { return (!dp || a.dept === dp) && (!bd || bldgOf(a) === bd); }); }
   function fileTag() { return ($("fBldg").value ? "_" + $("fBldg").value : "_全部") + ($("fDept").value ? "_" + $("fDept").value : ""); }
   function render() {
-    var ym = $("mon").value, days = monthDays(ym), today = ymd(new Date()), g = $("grid"), done = 0, bad = 0, miss = 0;
+    var ym = $("mon").value, days = monthDays(ym), today = ymd(new Date()), g = $("grid"), done = 0, bad = 0, miss = 0, ml = "";
     var html = "<thead><tr><th style='position:sticky;left:0;z-index:2'>區域</th>";
-    days.forEach(function (d) { var we = d.getDay() === 0 || d.getDay() === 6; html += "<th class='" + (we ? "we" : "") + "'>" + d.getDate() + "</th>"; });
+    days.forEach(function (d) { var we = d.getDay() === 0 || d.getDay() === 6, k = ymd(d); html += "<th class='" + (k === today ? "td" : we ? "we" : "") + "'><span>" + d.getDate() + "</span></th>"; });
     html += "</tr></thead><tbody>";
+    var lastB = "";
     areasShown().forEach(function (a) {
-      html += "<tr><td class='nm'>" + esc(a.name) + "</td>";
+      var d0 = done, b0 = bad, m0 = miss, bd = bldgOf(a);
+      if (bd !== lastB) { lastB = bd; html += "<tr class='bd'><td class='nm' style='background:#f6f8f7'>" + esc(bd === "KD" ? "KD（新莊）" : bd) + "</td><td colspan='" + days.length + "'></td></tr>"; }
+      html += "<tr><td class='nm'>" + esc(a.name.replace(/^(J\d|KD)\s*/, "")) + "</td>";
       days.forEach(function (d) {
         var k = ymd(d), r = lastOf(a.code.toUpperCase(), k), we = d.getDay() === 0 || d.getDay() === 6;
-        if (r && r.res === "有異常") { bad++; done++; html += "<td class='c-bad' title='" + esc(r.items + (r.desc ? "｜" + r.desc : "") + "｜" + r.who) + "'>✕</td>"; }
-        else if (r) { done++; html += "<td class='c-ok' title='" + esc(r.who + " " + r.t) + "'>✔</td>"; }
-        else if (!we && k <= today) { miss++; html += "<td class='c-miss'>－</td>"; }
+        if (r && r.res === "有異常") { bad++; done++; html += "<td class='c-bad' title='" + esc(r.items + (r.desc ? "｜" + r.desc : "") + "｜" + r.who) + "'><i class='dot'>✕</i></td>"; }
+        else if (r) { done++; html += "<td class='c-ok' title='" + esc(r.who + " " + r.t) + "'><i class='dot'>✓</i></td>"; }
+        else if (!we && k <= today && k >= (CONFIG.startDate || "")) { miss++; html += "<td class='c-miss' title='未點檢'><i class='dot'></i></td>"; }
         else html += "<td class='" + (we ? "c-we" : "") + "'></td>";
       });
       html += "</tr>";
+      var rt = lastOf(a.code.toUpperCase(), today), chip = rt ? (rt.res === "有異常" ? "<span class='chip x'>今日異常</span>" : "<span class='chip k'>✔ 今日 " + esc((rt.t.split(" ")[1] || "").slice(0, 5)) + "</span>") : "<span class='chip w'>今日未點</span>";
+      if (ym !== today.slice(0, 7)) chip = "";
+      ml += "<div class='mi'><div class='mn'><b>" + esc(a.name) + "</b><small>" + esc(a.dept || "") + "・已點 " + (done - d0) + " 天" + (bad - b0 ? "・<em>異常 " + (bad - b0) + "</em>" : "") + (miss - m0 ? "・<em>漏檢 " + (miss - m0) + "</em>" : "") + "</small></div>" + chip + "</div>";
     });
-    g.innerHTML = html + "</tbody>";
+    g.innerHTML = html + "</tbody>"; $("mlist").innerHTML = ml;
     $("sAreas").textContent = areasShown().length; $("sDone").textContent = done; $("sBad").textContent = bad; $("sMiss").textContent = miss;
   }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>'"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]; }); }
@@ -542,7 +566,7 @@ const CONFIG = {
     for (var i = 0; i < 31; i++) {
       var d = days[i];
       if (!d) { out.push({ date: "／", cells: items.map(function () { return ""; }), who: "", time: "", note: "", blank: true }); continue; }
-      var k = ymd(d), r = lastOf(a.code.toUpperCase(), k), we = d.getDay() === 0 || d.getDay() === 6, past = k <= today;
+      var k = ymd(d), r = lastOf(a.code.toUpperCase(), k), we = d.getDay() === 0 || d.getDay() === 6, past = k <= today && k >= (CONFIG.startDate || "");
       if (!we && past) st.need++;
       if (r) { st.done++; if (r.res === "有異常") st.bad++; } else if (!we && past) st.miss++;
       out.push({ date: (d.getMonth() + 1) + "/" + d.getDate(), we: we,
